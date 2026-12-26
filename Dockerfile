@@ -57,6 +57,13 @@ ENV NODE_ENV=production
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
+# The standalone server runs with node only. Remove npm/npx/corepack from the
+# production image: their bundled packages (tar, pacote, sigstore, ...) carry
+# most of the image's high/critical vulnerability findings.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    /usr/local/bin/yarn /usr/local/bin/yarnpkg /usr/local/bin/pnpm /usr/local/bin/pnpx
+
 # Copy the standalone output from the builder
 # The standalone folder contains server.js + traced node_modules
 COPY --from=builder /app/frontend/public ./frontend/public
